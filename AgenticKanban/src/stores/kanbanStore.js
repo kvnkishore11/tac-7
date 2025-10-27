@@ -12,6 +12,7 @@ import localStorageService from '../services/storage/localStorage';
 import stageProgressionService from '../services/websocket/stageProgressionService';
 import websocketService from '../services/websocket/websocketService';
 import projectNotificationService from '../services/storage/projectNotificationService';
+import dataMigration from '../utils/dataMigration';
 
 import { WORK_ITEM_TYPES, QUEUEABLE_STAGES } from '../constants/workItems';
 
@@ -68,9 +69,27 @@ export const useKanbanStore = create()(
       (set, get) => ({
         ...initialState,
 
+        // Initialize data migrations on store creation
+        initializeStore: () => {
+          console.log('Initializing Kanban store...');
+
+          // Initialize project notification configurations first
+          get().initializeProjectNotificationConfigs();
+
+          // Run data migrations
+          const migrationResult = get().initializeDataMigrations();
+
+          console.log('Store initialization completed', migrationResult);
+          return migrationResult;
+        },
+
         // Project actions
         selectProject: (project) => {
           set({ selectedProject: project }, false, 'selectProject');
+        },
+
+        deselectProject: () => {
+          set({ selectedProject: null }, false, 'deselectProject');
         },
 
         addProject: (project) => {
@@ -1304,6 +1323,134 @@ export const useKanbanStore = create()(
           }
         },
 
+        // Data Migration Management
+        runDataMigrations: () => {
+          try {
+            console.log('Running data migrations...');
+            const migrationResult = dataMigration.runMigrations();
+
+            if (migrationResult.success) {
+              console.log(`Data migrations completed. Ran ${migrationResult.migrationsRun} migrations.`);
+
+              // If migrations were run, we should reload the store state
+              if (migrationResult.migrationsRun > 0) {
+                console.log('Reloading store state after migrations...');
+                // The persist middleware will automatically reload the state from localStorage
+                // We can trigger a state refresh by reading from localStorage
+                const storageData = dataMigration.getStorageInfo();
+                console.log('Store state refreshed after migration', storageData);
+              }
+
+              return migrationResult;
+            } else {
+              console.error('Data migrations failed:', migrationResult.error);
+              set({
+                error: `Migration failed: ${migrationResult.error}`
+              }, false, 'migrationError');
+              return migrationResult;
+            }
+          } catch (error) {
+            console.error('Error running data migrations:', error);
+            set({
+              error: `Migration error: ${error.message}`
+            }, false, 'migrationError');
+            return { success: false, error: error.message };
+          }
+        },
+
+        // Validate current data integrity
+        validateDataIntegrity: () => {
+          try {
+            const validation = dataMigration.validateNoDummyProjects();
+            console.log('Data integrity validation:', validation);
+
+            if (!validation.isValid) {
+              console.warn('Data integrity issues found:', validation.message);
+              set({
+                error: `Data integrity warning: ${validation.message}`
+              }, false, 'dataIntegrityWarning');
+            }
+
+            return validation;
+          } catch (error) {
+            console.error('Error validating data integrity:', error);
+            return { isValid: false, error: error.message };
+          }
+        },
+
+        // Manual cleanup of dummy data
+        cleanupDummyData: () => {
+          try {
+            console.log('Manually cleaning up dummy data...');
+            const cleanupResult = dataMigration.manualCleanup();
+
+            if (cleanupResult.success) {
+              console.log(`Cleanup completed. Removed ${cleanupResult.removedProjects} dummy projects, preserved ${cleanupResult.preservedProjects} real projects.`);
+
+              // Refresh store state after cleanup
+              // The persist middleware will reload from localStorage
+              window.location.reload(); // Force reload to ensure clean state
+
+              return cleanupResult;
+            } else {
+              console.error('Cleanup failed:', cleanupResult.error);
+              set({
+                error: `Cleanup failed: ${cleanupResult.error}`
+              }, false, 'cleanupError');
+              return cleanupResult;
+            }
+          } catch (error) {
+            console.error('Error during manual cleanup:', error);
+            set({
+              error: `Cleanup error: ${error.message}`
+            }, false, 'cleanupError');
+            return { success: false, error: error.message };
+          }
+        },
+
+        // Get migration and storage information
+        getDataMigrationInfo: () => {
+          try {
+            return dataMigration.getStorageInfo();
+          } catch (error) {
+            console.error('Error getting migration info:', error);
+            return { error: error.message };
+          }
+        },
+
+        // Initialize data migrations on store load
+        initializeDataMigrations: () => {
+          try {
+            console.log('Initializing data migrations...');
+
+            // Check if migrations are needed
+            const migrationInfo = dataMigration.getStorageInfo();
+            console.log('Migration info:', migrationInfo);
+
+            if (migrationInfo.needsMigration) {
+              console.log('Running automatic migrations...');
+              return get().runDataMigrations();
+            } else {
+              console.log('No migrations needed');
+
+              // Still validate data integrity
+              const validation = get().validateDataIntegrity();
+              if (!validation.isValid && validation.dummyProjects?.length > 0) {
+                console.log('Found dummy projects that need cleanup, running manual cleanup...');
+                return get().cleanupDummyData();
+              }
+
+              return { success: true, migrationsRun: 0, message: 'No migrations needed' };
+            }
+          } catch (error) {
+            console.error('Error initializing data migrations:', error);
+            set({
+              error: `Migration initialization error: ${error.message}`
+            }, false, 'migrationInitError');
+            return { success: false, error: error.message };
+          }
+        },
+
         // Reset store
         reset: () => {
           // Disconnect WebSocket before reset
@@ -1337,5 +1484,18 @@ export const useKanbanStore = create()(
     }
   )
 );
+
+// Initialize the store with migrations when the module loads
+// Use a timeout to ensure the store is fully created before initialization
+setTimeout(() => {
+  try {
+    const store = useKanbanStore.getState();
+    if (store.initializeStore) {
+      store.initializeStore();
+    }
+  } catch (error) {
+    console.error('Failed to initialize store:', error);
+  }
+}, 0);
 
 export default useKanbanStore;

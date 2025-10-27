@@ -4,7 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "dev": "node scripts/dev-check.js",
+    "dev:unsafe": "concurrently \"npm run server\" \"npm run client\"",
+    "dev:auto-kill": "node scripts/dev-check.js --auto-kill",
+    "dev:skip-check": "node scripts/dev-check.js --skip-check",
+    "dev:cleanup": "node scripts/dev-check.js --cleanup-only",
     "client": "vite",
     "server": "node server.js",
     "dev:client-only": "vite",

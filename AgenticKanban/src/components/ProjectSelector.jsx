@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useKanbanStore } from '../stores/kanbanStore';
 import { Folder, FolderOpen, CheckCircle, XCircle, Plus, FileText, Wifi, WifiOff, Settings } from 'lucide-react';
 import ProjectPortConfiguration from './forms/ProjectPortConfiguration';
+import dataMigration from '../utils/dataMigration';
 
 const ProjectSelector = () => {
   const {
@@ -21,56 +22,36 @@ const ProjectSelector = () => {
   const [validationStatus, setValidationStatus] = useState(null);
   const [showNotificationConfig, setShowNotificationConfig] = useState(null); // projectId or null
   const [notificationStatuses, setNotificationStatuses] = useState({});
+  const [filteredProjects, setFilteredProjects] = useState([]);
+  const [dummyProjectsDetected, setDummyProjectsDetected] = useState([]);
 
-  // Simulated project discovery for demo purposes
-  const simulatedProjects = [
-    {
-      id: 'example-project-1',
-      name: 'AgenticKanban',
-      path: '/Users/kvnkishore/WebstormProjects/AgenticEngineer/AgenticKanban',
-      isValid: true,
-      description: 'AI-Driven Development Workflow Kanban Board',
-      lastModified: new Date().toISOString(),
-    },
-    {
-      id: 'example-project-2',
-      name: 'React Dashboard',
-      path: '/Users/demo/projects/react-dashboard',
-      isValid: true,
-      description: 'Analytics Dashboard with ADW support',
-      lastModified: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
-    },
-    {
-      id: 'example-project-3',
-      name: 'Node API',
-      path: '/Users/demo/projects/node-api',
-      isValid: true,
-      description: 'REST API with dynamic ADW workflows',
-      lastModified: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
-    },
-  ];
 
+  // Filter out dummy projects and load notification statuses
   useEffect(() => {
-    // Initialize with simulated projects if none exist
-    if (availableProjects.length === 0) {
-      simulatedProjects.forEach(project => {
-        addProject(project);
-      });
-    }
-  }, [availableProjects.length, addProject]);
+    if (availableProjects.length > 0) {
+      // Use data migration utility to detect and filter dummy projects
+      const { dummyProjects, realProjects } = dataMigration.detectDummyProjects(availableProjects);
 
-  // Load notification statuses for all projects
-  useEffect(() => {
-    const loadNotificationStatuses = () => {
+      setFilteredProjects(realProjects);
+      setDummyProjectsDetected(dummyProjects);
+
+      // Log if dummy projects were found
+      if (dummyProjects.length > 0) {
+        console.warn(`ProjectSelector: Found ${dummyProjects.length} dummy projects that will be hidden:`,
+          dummyProjects.map(p => p.name || 'Unnamed')
+        );
+      }
+
+      // Load notification statuses for real projects only
       const statuses = {};
-      availableProjects.forEach(project => {
+      realProjects.forEach(project => {
         statuses[project.id] = getProjectNotificationStatus(project.id);
       });
       setNotificationStatuses(statuses);
-    };
-
-    if (availableProjects.length > 0) {
-      loadNotificationStatuses();
+    } else {
+      setFilteredProjects([]);
+      setDummyProjectsDetected([]);
+      setNotificationStatuses({});
     }
   }, [availableProjects, getProjectNotificationStatus]);
 
@@ -130,8 +111,16 @@ const ProjectSelector = () => {
   };
 
   const handleSelectProject = (project) => {
+    // Check if project is valid for ADW workflows
     if (!project.isValid) {
       setError('Selected project is not valid for ADW workflows');
+      return;
+    }
+
+    // Additional safeguard: Check if project is a dummy project
+    if (dataMigration.isDummyProject(project)) {
+      setError('Cannot select demo/dummy projects. Please select a real project.');
+      console.warn('Attempted to select dummy project:', project);
       return;
     }
 
@@ -154,8 +143,20 @@ const ProjectSelector = () => {
         lastModified: new Date().toISOString(),
       };
 
+      // Safeguard: Check if the new project appears to be a dummy project
+      if (dataMigration.isDummyProject(newProject)) {
+        setError('Cannot add demo/dummy projects. Please use a real project path that doesn\'t contain demo, test, sample, or similar keywords.');
+        console.warn('Attempted to add dummy project:', newProject);
+        return;
+      }
+
       addProject(newProject);
       selectProject(newProject);
+
+      // Reset form
+      setNewProjectPath('');
+      setValidationStatus(null);
+      setShowNewProject(false);
     } else {
       setError('Please validate the project first');
     }
@@ -177,11 +178,39 @@ const ProjectSelector = () => {
         </p>
       </div>
 
+      {/* Dummy Projects Warning */}
+      {dummyProjectsDetected.length > 0 && (
+        <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <div className="flex items-center space-x-2">
+            <XCircle className="h-5 w-5 text-yellow-600" />
+            <span className="text-sm font-medium text-yellow-800">
+              {dummyProjectsDetected.length} demo/dummy project{dummyProjectsDetected.length !== 1 ? 's' : ''} hidden
+            </span>
+          </div>
+          <p className="text-xs text-yellow-700 mt-1">
+            Demo and test projects have been automatically filtered out to prevent data conflicts.
+          </p>
+        </div>
+      )}
+
       {/* Recent Projects */}
       <div className="mb-8">
         <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Projects</h2>
+        {filteredProjects.length === 0 && availableProjects.length === 0 && (
+          <div className="text-center py-12 text-gray-500">
+            <FolderOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+            <p>No projects available. Add a new project to get started.</p>
+          </div>
+        )}
+        {filteredProjects.length === 0 && availableProjects.length > 0 && (
+          <div className="text-center py-12 text-gray-500">
+            <XCircle className="h-12 w-12 mx-auto mb-4 text-yellow-500" />
+            <p>All projects appear to be demo/test projects and have been hidden.</p>
+            <p className="text-sm mt-2">Add a real project to continue.</p>
+          </div>
+        )}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {availableProjects.map((project) => (
+          {filteredProjects.map((project) => (
             <div
               key={project.id}
               className={`card cursor-pointer transition-all hover:shadow-md ${
@@ -248,7 +277,7 @@ const ProjectSelector = () => {
         {showNotificationConfig && (
           <div className="mt-6">
             <ProjectPortConfiguration
-              project={availableProjects.find(p => p.id === showNotificationConfig)}
+              project={filteredProjects.find(p => p.id === showNotificationConfig)}
               onConfigurationChange={(config) => handleNotificationConfigChange(showNotificationConfig, config)}
               onConnectionStatusChange={(status, error) => handleNotificationStatusChange(showNotificationConfig, status, error)}
               initialConfig={getProjectNotificationConfig(showNotificationConfig)}

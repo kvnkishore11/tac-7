@@ -26,7 +26,8 @@ function App() {
     error,
     clearError,
     isLoading,
-    initializeWebSocket
+    initializeWebSocket,
+    deselectProject
   } = useKanbanStore();
 
   const [showCommandsPalette, setShowCommandsPalette] = useState(false);
@@ -50,7 +51,15 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
+              <div
+                className={`flex items-center space-x-2 ${
+                  selectedProject
+                    ? 'cursor-pointer hover:opacity-75 transition-opacity'
+                    : ''
+                }`}
+                onClick={selectedProject ? deselectProject : undefined}
+                title={selectedProject ? 'Return to project selection' : ''}
+              >
                 <Folder className="h-8 w-8 text-primary-600" />
                 <h1 className="text-xl font-bold text-gray-900">
                   AgenticKanban
