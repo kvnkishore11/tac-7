@@ -244,7 +244,7 @@ class ProjectNotificationService {
     let validEntries = 0;
     let expiredEntries = 0;
 
-    for (const [key, value] of this.portCache) {
+    for (const [, value] of this.portCache) {
       const age = now - value.timestamp;
       if (age <= this.cacheTimeout) {
         validEntries++;

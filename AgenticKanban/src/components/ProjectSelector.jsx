@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useKanbanStore } from '../stores/kanbanStore';
 import { Folder, FolderOpen, CheckCircle, XCircle, Plus, FileText, Wifi, WifiOff, Settings } from 'lucide-react';
-import ProjectPortConfiguration from './ProjectPortConfiguration';
+import ProjectPortConfiguration from './forms/ProjectPortConfiguration';
 
 const ProjectSelector = () => {
   const {

@@ -11,7 +11,7 @@ class ErrorBoundary extends Component {
     };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     // Update state so the next render will show the fallback UI
     return { hasError: true };
   }
@@ -58,8 +58,8 @@ class ErrorBoundary extends Component {
 
       // Reload the page
       window.location.reload();
-    } catch (error) {
-      console.error('Failed to clear data:', error);
+    } catch (err) {
+      console.error('Failed to clear data:', err);
       this.handleReload();
     }
   };
@@ -94,7 +94,7 @@ class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      const isDevMode = process.env.NODE_ENV === 'development';
+      const isDevMode = import.meta.env.DEV;
 
       return (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">

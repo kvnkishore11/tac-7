@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { useKanbanStore, WORK_ITEM_TYPES, QUEUEABLE_STAGES } from '../stores/kanbanStore';
+import { useKanbanStore } from '../../stores/kanbanStore';
+import { WORK_ITEM_TYPES, QUEUEABLE_STAGES } from '../../constants/workItems';
 import { X, Plus, Image as ImageIcon, Clipboard } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
-import { useClipboard } from '../hooks/useClipboard';
+import { useClipboard } from '../../hooks/useClipboard';
 
 const TaskInput = () => {
   const {

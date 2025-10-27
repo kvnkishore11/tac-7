@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useKanbanStore } from '../stores/kanbanStore';
+import { useKanbanStore } from '../../stores/kanbanStore';
 import KanbanCard from './KanbanCard';
 import {
   ClipboardList,

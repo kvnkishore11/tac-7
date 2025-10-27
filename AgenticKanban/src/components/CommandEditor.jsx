@@ -18,8 +18,8 @@ import {
   Hash,
 } from 'lucide-react';
 import MDEditor from '@uiw/react-md-editor';
-import claudeCommandsService from '../services/claudeCommandsService';
-import gitService from '../services/gitService';
+import claudeCommandsService from '../services/api/claudeCommandsService';
+import gitService from '../services/api/gitService';
 import { formatTokenCount, estimateReadingTime, calculateMarkdownTokenCount } from '../utils/tokenCounter';
 
 const CommandEditor = ({ commandId, isOpen, onClose, onSave = null }) => {

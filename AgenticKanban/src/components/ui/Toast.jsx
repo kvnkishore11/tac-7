@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, AlertCircle, XCircle, Info, X } from 'lucide-react';
 
 const Toast = ({
@@ -23,14 +23,14 @@ const Toast = ({
 
       return () => clearTimeout(timer);
     }
-  }, [isVisible, duration]);
+  }, [isVisible, duration, handleClose]);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsVisible(false);
     setTimeout(() => {
       onClose?.();
     }, 300); // Allow animation to complete
-  };
+  }, [onClose]);
 
   const typeConfig = {
     success: {
@@ -124,52 +124,6 @@ const ToastContainer = ({ toasts = [] }) => {
   );
 };
 
-// Toast Hook for easier usage
-export const useToast = () => {
-  const [toasts, setToasts] = useState([]);
-
-  const addToast = (toast) => {
-    const id = Date.now() + Math.random();
-    const newToast = { ...toast, id };
-
-    setToasts(prev => [...prev, newToast]);
-
-    // Auto-remove toast after duration
-    if (toast.duration !== 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, toast.duration || 5000);
-    }
-
-    return id;
-  };
-
-  const removeToast = (id) => {
-    setToasts(prev => prev.filter(toast => toast.id !== id));
-  };
-
-  const success = (message, options = {}) =>
-    addToast({ type: 'success', message, ...options });
-
-  const error = (message, options = {}) =>
-    addToast({ type: 'error', message, ...options });
-
-  const warning = (message, options = {}) =>
-    addToast({ type: 'warning', message, ...options });
-
-  const info = (message, options = {}) =>
-    addToast({ type: 'info', message, ...options });
-
-  return {
-    toasts,
-    addToast,
-    removeToast,
-    success,
-    error,
-    warning,
-    info
-  };
-};
 
 export { ToastContainer };
 export default Toast;

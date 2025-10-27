@@ -1,29 +1,22 @@
+/**
+ * @fileoverview Kanban Store - Central state management for the AgenticKanban application
+ * Manages projects, tasks, stages, and coordinates between various services
+ * Built with Zustand for reactive state management
+ */
+
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import adwService from '../services/adwService';
+import adwService from '../services/api/adwService';
 import adwCreationService from '../services/adwCreationService';
-import localStorageService from '../services/localStorage';
-import stageProgressionService from '../services/stageProgressionService';
-import websocketService from '../services/websocketService';
-import projectNotificationService from '../services/projectNotificationService';
+import localStorageService from '../services/storage/localStorage';
+import stageProgressionService from '../services/websocket/stageProgressionService';
+import websocketService from '../services/websocket/websocketService';
+import projectNotificationService from '../services/storage/projectNotificationService';
 
-// Work item types
-export const WORK_ITEM_TYPES = {
-  FEATURE: 'feature',
-  CHORE: 'chore',
-  BUG: 'bug',
-  PATCH: 'patch'
-};
+import { WORK_ITEM_TYPES, QUEUEABLE_STAGES } from '../constants/workItems';
 
-// Available stages for queueing
-export const QUEUEABLE_STAGES = [
-  { id: 'plan', name: 'Plan', color: 'blue' },
-  { id: 'implement', name: 'Implement', color: 'yellow' },
-  { id: 'test', name: 'Test', color: 'green' },
-  { id: 'review', name: 'Review', color: 'purple' },
-  { id: 'document', name: 'Document', color: 'indigo' },
-  { id: 'pr', name: 'PR', color: 'pink' }
-];
+// Re-export for backward compatibility
+export { WORK_ITEM_TYPES, QUEUEABLE_STAGES };
 
 const initialState = {
   // Project management
@@ -587,7 +580,7 @@ export const useKanbanStore = create()(
 
         // Statistics
         getStatistics: () => {
-          const { tasks, stages } = get();
+          const { tasks } = get();
 
           const stats = {
             totalTasks: tasks.length,
@@ -793,7 +786,7 @@ export const useKanbanStore = create()(
         },
 
         // Handle workflow completion
-        handleWorkflowCompletion: (taskId, statusUpdate) => {
+        handleWorkflowCompletion: (taskId) => {
           const task = get().tasks.find(t => t.id === taskId);
           if (!task) return;
 

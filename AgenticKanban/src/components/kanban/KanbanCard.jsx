@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useKanbanStore } from '../stores/kanbanStore';
+import { useKanbanStore } from '../../stores/kanbanStore';
 import {
   Clock,
   User,
@@ -16,7 +16,7 @@ import {
 import {
   getSubstages,
   getSubstage
-} from '../utils/substages';
+} from '../../utils/substages';
 
 const KanbanCard = ({ task }) => {
   const {
@@ -215,10 +215,9 @@ const KanbanCard = ({ task }) => {
 
           {/* Substage Steps */}
           <div className="flex items-center space-x-1 mb-2">
-            {getSubstages(task.stage).map((substage, index) => {
+            {getSubstages(task.stage).map((substage) => {
               const isCompleted = task.substage === substage.id && task.progress === 100;
               const isCurrent = task.substage === substage.id;
-              const isPending = !isCurrent && !isCompleted;
 
               return (
                 <div
@@ -297,7 +296,7 @@ const KanbanCard = ({ task }) => {
               <div>
                 <div className="text-xs font-medium text-gray-700 mb-2">Stage Progress</div>
                 <div className="space-y-2">
-                  {getSubstages(task.stage).map((substage, index) => {
+                  {getSubstages(task.stage).map((substage) => {
                     const isCompleted = task.substage === substage.id && task.progress === 100;
                     const isCurrent = task.substage === substage.id;
                     const substageProgress = isCurrent ? task.progress : (isCompleted ? 100 : 0);

@@ -19,7 +19,6 @@ export const useClipboard = ({
   useEffect(() => {
     const checkSupport = () => {
       const hasNavigatorClipboard = !!navigator.clipboard;
-      const hasClipboardRead = !!(navigator.clipboard && navigator.clipboard.read);
       const hasClipboardEvents = 'ClipboardEvent' in window;
 
       setIsSupported(hasNavigatorClipboard || hasClipboardEvents);
@@ -225,7 +224,7 @@ export const useClipboard = ({
       return clipboardItems.some(item =>
         item.types.some(type => supportedTypes.includes(type))
       );
-    } catch (error) {
+    } catch {
       return false;
     }
   }, [supportedTypes]);

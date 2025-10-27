@@ -3,7 +3,7 @@
  * Handles reading command file content and token counting
  */
 
-import { calculateMarkdownTokenCount } from '../utils/tokenCounter.js';
+import { calculateMarkdownTokenCount } from '../../utils/tokenCounter.js';
 
 // Import all command files at build time using Vite's import.meta.glob
 const commandFiles = import.meta.glob('/.claude/commands/**/*.md', {

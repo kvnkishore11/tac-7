@@ -4,7 +4,7 @@
  */
 
 import commandContentService from './commandContentService.js';
-import { formatTokenCount } from '../utils/tokenCounter.js';
+import { formatTokenCount } from '../../utils/tokenCounter.js';
 
 class ClaudeCommandsService {
   constructor() {

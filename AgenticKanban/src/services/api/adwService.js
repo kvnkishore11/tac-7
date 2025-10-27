@@ -324,7 +324,7 @@ class ADWService {
   /**
    * Discover pipelines for project (dynamic approach)
    */
-  async discoverProjectPipelines(projectPath) {
+  async discoverProjectPipelines() {
     // Dynamic pipeline discovery - no longer requires specific directory structures
     // ADW configurations are created on-demand based on task requirements
 
@@ -368,7 +368,7 @@ class ADWService {
     }
 
     // Remove export metadata
-    const { exportedAt, version, ...cleanPipeline } = pipelineConfig;
+    const { exportedAt: _exportedAt, version: _version, ...cleanPipeline } = pipelineConfig;
 
     return this.createCustomPipeline({
       ...cleanPipeline,

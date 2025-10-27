@@ -3,8 +3,8 @@
  * Handles automatic task progression through pipeline stages based on ADW execution status
  */
 
-import { simulateSubstageExecution, getNextSubstage, getSubstages } from '../utils/substages';
-import adwService from './adwService';
+import { simulateSubstageExecution, getNextSubstage, getSubstages } from '../../utils/substages';
+import adwService from '../api/adwService';
 
 class StageProgressionService {
   constructor() {
@@ -324,7 +324,7 @@ class StageProgressionService {
    * Get all active progressions
    */
   getActiveProgressions() {
-    return Array.from(this.activeProgressions.entries()).map(([taskId, progression]) => ({
+    return Array.from(this.activeProgressions.entries()).map(([taskId]) => ({
       taskId,
       ...this.getProgressionStatus(taskId),
     }));

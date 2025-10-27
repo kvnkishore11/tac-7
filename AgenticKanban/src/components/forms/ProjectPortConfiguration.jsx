@@ -12,7 +12,7 @@ import {
   Save,
   RotateCcw
 } from 'lucide-react';
-import projectNotificationService from '../services/projectNotificationService';
+import projectNotificationService from '../../services/storage/projectNotificationService';
 
 const ProjectPortConfiguration = ({
   project,

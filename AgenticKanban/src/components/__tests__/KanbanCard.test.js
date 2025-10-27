@@ -2,7 +2,7 @@
 // This is a placeholder test file to demonstrate the testing infrastructure
 
 describe('KanbanCard Component', () => {
-  const mockTask = {
+  const MOCK_TASK = {
     id: 1,
     title: 'Test Task',
     description: 'Test task description',

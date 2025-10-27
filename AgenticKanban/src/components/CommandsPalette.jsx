@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useKanbanStore } from '../stores/kanbanStore';
-import claudeCommandsService from '../services/claudeCommandsService';
+import claudeCommandsService from '../services/api/claudeCommandsService';
 import CommandEditor from './CommandEditor';
 import { formatTokenCount } from '../utils/tokenCounter';
 import {

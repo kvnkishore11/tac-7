@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import projectNotificationService from '../services/projectNotificationService';
-import localStorageService from '../services/localStorage';
+import projectNotificationService from '../services/storage/projectNotificationService';
+import localStorageService from '../services/storage/localStorage';
 
 /**
  * Custom hook for managing project notification connections

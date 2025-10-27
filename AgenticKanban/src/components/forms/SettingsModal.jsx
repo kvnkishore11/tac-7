@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useKanbanStore } from '../stores/kanbanStore';
+import { useKanbanStore } from '../../stores/kanbanStore';
 import { X, Settings, Bell, BellOff, Monitor } from 'lucide-react';
 import ProjectPortConfiguration from './ProjectPortConfiguration';
 

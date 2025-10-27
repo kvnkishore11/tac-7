@@ -1,14 +1,23 @@
+/**
+ * @fileoverview Main App Component - Entry point for AgenticKanban application
+ * Manages top-level UI state and coordinates between major application sections
+ */
+
 import { useEffect, useState } from 'react';
 import { useKanbanStore } from './stores/kanbanStore';
 import ProjectSelector from './components/ProjectSelector';
-import KanbanBoard from './components/KanbanBoard';
-import TaskInput from './components/TaskInput';
+import KanbanBoard from './components/kanban/KanbanBoard';
+import TaskInput from './components/forms/TaskInput';
 import CommandsPalette from './components/CommandsPalette';
-import SettingsModal from './components/SettingsModal';
-import ErrorBoundary from './components/ErrorBoundary';
+import SettingsModal from './components/forms/SettingsModal';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 import { Folder, Plus, Settings, HelpCircle, Terminal } from 'lucide-react';
 import './styles/kanban.css';
 
+/**
+ * Main application component that renders the complete AgenticKanban interface
+ * @returns {JSX.Element} The main application UI
+ */
 function App() {
   const {
     selectedProject,
@@ -17,8 +26,7 @@ function App() {
     error,
     clearError,
     isLoading,
-    initializeWebSocket,
-    getWebSocketStatus
+    initializeWebSocket
   } = useKanbanStore();
 
   const [showCommandsPalette, setShowCommandsPalette] = useState(false);

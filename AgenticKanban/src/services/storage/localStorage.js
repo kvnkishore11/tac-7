@@ -1,3 +1,13 @@
+/**
+ * @fileoverview Local Storage Service - Persistent data storage for AgenticKanban
+ * Provides a centralized interface for managing application data in localStorage
+ * with error handling, data validation, and storage management utilities
+ */
+
+/**
+ * LocalStorageService manages persistent storage for the AgenticKanban application
+ * @class
+ */
 class LocalStorageService {
   constructor() {
     this.prefix = 'agentic-kanban-';
@@ -85,7 +95,7 @@ class LocalStorageService {
       localStorage.setItem(test, test);
       localStorage.removeItem(test);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
