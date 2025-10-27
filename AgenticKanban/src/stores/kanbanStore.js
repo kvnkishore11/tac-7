@@ -5,6 +5,7 @@ import adwCreationService from '../services/adwCreationService';
 import localStorageService from '../services/localStorage';
 import stageProgressionService from '../services/stageProgressionService';
 import websocketService from '../services/websocketService';
+import projectNotificationService from '../services/projectNotificationService';
 
 // Work item types
 export const WORK_ITEM_TYPES = {
@@ -60,6 +61,12 @@ const initialState = {
   websocketError: null,
   activeWorkflows: new Map(), // Map of adw_id -> workflow info
   workflowStatusUpdates: [], // Array of recent status updates
+
+  // Project notification state
+  projectNotificationEnabled: true,
+  projectNotificationConfigs: {}, // Map of projectId -> notification config
+  projectNotificationStatus: {}, // Map of projectId -> connection status
+  notificationHistory: [], // Array of recent notification attempts
 };
 
 export const useKanbanStore = create()(
@@ -142,6 +149,9 @@ export const useKanbanStore = create()(
               showTaskInput: false,
             }), false, 'createTask');
 
+            // Send project notification after successful task creation
+            get().sendProjectNotification(newTask);
+
             return newTask;
 
           } catch (error) {
@@ -174,6 +184,9 @@ export const useKanbanStore = create()(
               taskIdCounter: state.taskIdCounter + 1,
               showTaskInput: false,
             }), false, 'createTask');
+
+            // Send project notification even for fallback task creation
+            get().sendProjectNotification(fallbackTask);
 
             return fallbackTask;
           }
@@ -858,10 +871,457 @@ export const useKanbanStore = create()(
           }
         },
 
+        // Project Notification Management
+        sendProjectNotification: async (taskData) => {
+          const { selectedProject, projectNotificationEnabled } = get();
+
+          // Skip if project notifications are disabled globally
+          if (!projectNotificationEnabled) {
+            console.log('Project notifications disabled globally');
+            return false;
+          }
+
+          // Skip if no project is selected
+          if (!selectedProject?.id) {
+            console.log('No project selected for notifications');
+            return false;
+          }
+
+          try {
+            // Get project notification configuration
+            const config = get().getProjectNotificationConfig(selectedProject.id);
+
+            // Skip if project notifications are disabled for this project
+            if (!config?.enabled) {
+              console.log(`Project notifications disabled for project ${selectedProject.id}`);
+              return false;
+            }
+
+            // Skip if no port is configured
+            if (!config?.port) {
+              console.log(`No port configured for project ${selectedProject.id} notifications`);
+              return false;
+            }
+
+            console.log(`Sending notification for task ${taskData.id} to project ${selectedProject.id}`);
+
+            await projectNotificationService.sendTicketNotification(selectedProject.id, taskData);
+
+            // Add to notification history
+            get().addNotificationToHistory({
+              taskId: taskData.id,
+              projectId: selectedProject.id,
+              status: 'success',
+              timestamp: new Date().toISOString(),
+              message: 'Ticket notification sent successfully'
+            });
+
+            return true;
+
+          } catch (error) {
+            console.error(`Failed to send project notification for task ${taskData.id}:`, error);
+
+            // Add failure to notification history
+            get().addNotificationToHistory({
+              taskId: taskData.id,
+              projectId: selectedProject?.id,
+              status: 'failed',
+              timestamp: new Date().toISOString(),
+              message: error.message || 'Failed to send notification',
+              error: error.message
+            });
+
+            // Don't throw the error - just log it so task creation doesn't fail
+            return false;
+          }
+        },
+
+        // Project notification configuration management
+        setProjectNotificationConfig: (projectId, config) => {
+          set((state) => ({
+            projectNotificationConfigs: {
+              ...state.projectNotificationConfigs,
+              [projectId]: config
+            }
+          }), false, 'setProjectNotificationConfig');
+
+          // Persist to localStorage
+          const configs = get().projectNotificationConfigs;
+          localStorageService.setItem('project-notification-configs', configs);
+        },
+
+        getProjectNotificationConfig: (projectId) => {
+          const { projectNotificationConfigs } = get();
+          return projectNotificationConfigs[projectId] || {
+            enabled: true,
+            host: 'localhost',
+            port: '',
+            autoDiscover: true
+          };
+        },
+
+        // Project notification status management
+        updateProjectNotificationStatus: (projectId, status) => {
+          set((state) => ({
+            projectNotificationStatus: {
+              ...state.projectNotificationStatus,
+              [projectId]: {
+                ...state.projectNotificationStatus[projectId],
+                ...status,
+                lastUpdated: new Date().toISOString()
+              }
+            }
+          }), false, 'updateProjectNotificationStatus');
+        },
+
+        getProjectNotificationStatus: (projectId) => {
+          const { projectNotificationStatus } = get();
+          return projectNotificationStatus[projectId] || {
+            connected: false,
+            connecting: false,
+            error: null
+          };
+        },
+
+        // Global project notification toggle
+        toggleProjectNotifications: (enabled) => {
+          set({ projectNotificationEnabled: enabled }, false, 'toggleProjectNotifications');
+        },
+
+        // Notification history management
+        addNotificationToHistory: (notification) => {
+          set((state) => {
+            const history = [notification, ...state.notificationHistory];
+            return {
+              notificationHistory: history.slice(0, 100) // Keep last 100 notifications
+            };
+          }, false, 'addNotificationToHistory');
+        },
+
+        getNotificationHistory: (projectId = null, taskId = null) => {
+          const { notificationHistory } = get();
+          let filtered = notificationHistory;
+
+          if (projectId) {
+            filtered = filtered.filter(n => n.projectId === projectId);
+          }
+
+          if (taskId) {
+            filtered = filtered.filter(n => n.taskId === taskId);
+          }
+
+          return filtered;
+        },
+
+        clearNotificationHistory: () => {
+          set({ notificationHistory: [] }, false, 'clearNotificationHistory');
+        },
+
+        // Connect/disconnect project notifications
+        connectProjectNotifications: async (projectId) => {
+          try {
+            const config = get().getProjectNotificationConfig(projectId);
+
+            if (!config.enabled || !config.port) {
+              throw new Error('Project notifications not properly configured');
+            }
+
+            get().updateProjectNotificationStatus(projectId, { connecting: true, error: null });
+
+            await projectNotificationService.connectToProject(projectId, {
+              host: config.host || 'localhost',
+              port: parseInt(config.port)
+            });
+
+            get().updateProjectNotificationStatus(projectId, {
+              connected: true,
+              connecting: false,
+              error: null
+            });
+
+            return true;
+
+          } catch (error) {
+            get().updateProjectNotificationStatus(projectId, {
+              connected: false,
+              connecting: false,
+              error: error.message
+            });
+            throw error;
+          }
+        },
+
+        disconnectProjectNotifications: (projectId) => {
+          projectNotificationService.disconnectFromProject(projectId);
+          get().updateProjectNotificationStatus(projectId, {
+            connected: false,
+            connecting: false,
+            error: null
+          });
+        },
+
+        // Test project notification connection
+        testProjectNotificationConnection: async (projectId, config = null) => {
+          const testConfig = config || get().getProjectNotificationConfig(projectId);
+
+          if (!testConfig.port) {
+            throw new Error('No port configured for testing');
+          }
+
+          return await projectNotificationService.testConnection(
+            testConfig.host || 'localhost',
+            parseInt(testConfig.port),
+            5000
+          );
+        },
+
+        // Initialize project notification configurations from localStorage
+        initializeProjectNotificationConfigs: () => {
+          try {
+            const savedConfigs = localStorageService.getItem('project-notification-configs', {});
+
+            // Validate and sanitize saved configurations
+            const validatedConfigs = {};
+            Object.entries(savedConfigs).forEach(([projectId, config]) => {
+              try {
+                // Ensure config has required structure
+                const validatedConfig = {
+                  enabled: typeof config.enabled === 'boolean' ? config.enabled : true,
+                  host: typeof config.host === 'string' ? config.host : 'localhost',
+                  port: config.port && !isNaN(parseInt(config.port)) ? config.port : '',
+                  autoDiscover: typeof config.autoDiscover === 'boolean' ? config.autoDiscover : true,
+                  lastUpdated: config.lastUpdated || new Date().toISOString()
+                };
+
+                validatedConfigs[projectId] = validatedConfig;
+              } catch (configError) {
+                console.warn(`Invalid configuration for project ${projectId}, using defaults:`, configError);
+                validatedConfigs[projectId] = {
+                  enabled: true,
+                  host: 'localhost',
+                  port: '',
+                  autoDiscover: true,
+                  lastUpdated: new Date().toISOString()
+                };
+              }
+            });
+
+            set({ projectNotificationConfigs: validatedConfigs }, false, 'initializeProjectNotificationConfigs');
+            console.log(`Loaded ${Object.keys(validatedConfigs).length} project notification configurations`);
+
+          } catch (error) {
+            console.error('Failed to load project notification configurations:', error);
+            // Set empty config on error
+            set({ projectNotificationConfigs: {} }, false, 'initializeProjectNotificationConfigsError');
+          }
+        },
+
+        // Export project notification settings
+        exportProjectNotificationSettings: () => {
+          try {
+            const { projectNotificationConfigs, projectNotificationEnabled } = get();
+
+            const exportData = {
+              version: '1.0.0',
+              exportedAt: new Date().toISOString(),
+              globalSettings: {
+                projectNotificationEnabled
+              },
+              projectConfigurations: projectNotificationConfigs,
+              metadata: {
+                totalProjects: Object.keys(projectNotificationConfigs).length,
+                exportSource: 'agentic-kanban'
+              }
+            };
+
+            // Save to localStorage as backup
+            const success = localStorageService.setItem('notification-settings-backup', exportData);
+
+            if (success) {
+              console.log('Project notification settings exported successfully');
+              return exportData;
+            } else {
+              throw new Error('Failed to save export to localStorage');
+            }
+
+          } catch (error) {
+            console.error('Failed to export project notification settings:', error);
+            get().handleError(error, 'Export notification settings');
+            return null;
+          }
+        },
+
+        // Import project notification settings
+        importProjectNotificationSettings: (importData) => {
+          try {
+            if (!importData || typeof importData !== 'object') {
+              throw new Error('Invalid import data format');
+            }
+
+            if (!importData.version) {
+              throw new Error('Import data missing version information');
+            }
+
+            // Validate import structure
+            const requiredFields = ['projectConfigurations', 'globalSettings'];
+            for (const field of requiredFields) {
+              if (!importData[field]) {
+                throw new Error(`Import data missing required field: ${field}`);
+              }
+            }
+
+            // Validate and merge configurations
+            const validatedConfigs = {};
+            Object.entries(importData.projectConfigurations || {}).forEach(([projectId, config]) => {
+              try {
+                validatedConfigs[projectId] = {
+                  enabled: typeof config.enabled === 'boolean' ? config.enabled : true,
+                  host: typeof config.host === 'string' ? config.host : 'localhost',
+                  port: config.port && !isNaN(parseInt(config.port)) ? config.port : '',
+                  autoDiscover: typeof config.autoDiscover === 'boolean' ? config.autoDiscover : true,
+                  lastUpdated: config.lastUpdated || new Date().toISOString(),
+                  importedAt: new Date().toISOString()
+                };
+              } catch (configError) {
+                console.warn(`Skipping invalid configuration for project ${projectId}:`, configError);
+              }
+            });
+
+            // Apply imported settings
+            set({
+              projectNotificationConfigs: validatedConfigs,
+              projectNotificationEnabled: importData.globalSettings?.projectNotificationEnabled ?? true
+            }, false, 'importProjectNotificationSettings');
+
+            // Persist to localStorage
+            localStorageService.setItem('project-notification-configs', validatedConfigs);
+
+            console.log(`Imported ${Object.keys(validatedConfigs).length} project notification configurations`);
+            return {
+              success: true,
+              importedProjects: Object.keys(validatedConfigs).length,
+              skippedProjects: Object.keys(importData.projectConfigurations || {}).length - Object.keys(validatedConfigs).length
+            };
+
+          } catch (error) {
+            console.error('Failed to import project notification settings:', error);
+            get().handleError(error, 'Import notification settings');
+            return {
+              success: false,
+              error: error.message
+            };
+          }
+        },
+
+        // Backup project notification settings
+        backupProjectNotificationSettings: () => {
+          try {
+            const exportData = get().exportProjectNotificationSettings();
+            if (exportData) {
+              const backupKey = `notification-backup-${Date.now()}`;
+              const success = localStorageService.setItem(backupKey, exportData);
+
+              if (success) {
+                console.log(`Notification settings backed up with key: ${backupKey}`);
+                return backupKey;
+              }
+            }
+            return null;
+
+          } catch (error) {
+            console.error('Failed to backup notification settings:', error);
+            return null;
+          }
+        },
+
+        // Restore project notification settings from backup
+        restoreProjectNotificationSettings: (backupKey) => {
+          try {
+            const backupData = localStorageService.getItem(backupKey);
+            if (!backupData) {
+              throw new Error(`Backup not found: ${backupKey}`);
+            }
+
+            const result = get().importProjectNotificationSettings(backupData);
+            if (result.success) {
+              console.log(`Notification settings restored from backup: ${backupKey}`);
+            }
+            return result;
+
+          } catch (error) {
+            console.error('Failed to restore notification settings:', error);
+            get().handleError(error, 'Restore notification settings');
+            return { success: false, error: error.message };
+          }
+        },
+
+        // Clear all project notification settings
+        clearAllProjectNotificationSettings: () => {
+          try {
+            // Create backup before clearing
+            const backupKey = get().backupProjectNotificationSettings();
+
+            // Clear from store
+            set({
+              projectNotificationConfigs: {},
+              projectNotificationStatus: {},
+              notificationHistory: []
+            }, false, 'clearAllProjectNotificationSettings');
+
+            // Clear from localStorage
+            localStorageService.removeItem('project-notification-configs');
+
+            console.log('All project notification settings cleared');
+            if (backupKey) {
+              console.log(`Backup created before clearing: ${backupKey}`);
+            }
+
+            return { success: true, backupKey };
+
+          } catch (error) {
+            console.error('Failed to clear notification settings:', error);
+            get().handleError(error, 'Clear notification settings');
+            return { success: false, error: error.message };
+          }
+        },
+
+        // Get project notification settings statistics
+        getProjectNotificationSettingsStats: () => {
+          try {
+            const { projectNotificationConfigs, notificationHistory } = get();
+
+            const stats = {
+              totalProjects: Object.keys(projectNotificationConfigs).length,
+              enabledProjects: Object.values(projectNotificationConfigs).filter(c => c.enabled).length,
+              disabledProjects: Object.values(projectNotificationConfigs).filter(c => !c.enabled).length,
+              configuredPorts: Object.values(projectNotificationConfigs).filter(c => c.port).length,
+              unconfiguredPorts: Object.values(projectNotificationConfigs).filter(c => !c.port).length,
+              autoDiscoveryEnabled: Object.values(projectNotificationConfigs).filter(c => c.autoDiscover).length,
+              totalNotifications: notificationHistory.length,
+              successfulNotifications: notificationHistory.filter(n => n.status === 'success').length,
+              failedNotifications: notificationHistory.filter(n => n.status === 'failed').length,
+              storageInfo: localStorageService.getStorageInfo()
+            };
+
+            return stats;
+
+          } catch (error) {
+            console.error('Failed to get notification settings stats:', error);
+            return null;
+          }
+        },
+
         // Reset store
         reset: () => {
           // Disconnect WebSocket before reset
           get().disconnectWebSocket();
+
+          // Disconnect all project notifications
+          const { projectNotificationStatus } = get();
+          Object.keys(projectNotificationStatus).forEach(projectId => {
+            get().disconnectProjectNotifications(projectId);
+          });
+
           set(initialState, false, 'reset');
         },
       }),
@@ -873,6 +1333,9 @@ export const useKanbanStore = create()(
           availableProjects: state.availableProjects,
           tasks: state.tasks,
           taskIdCounter: state.taskIdCounter,
+          projectNotificationEnabled: state.projectNotificationEnabled,
+          projectNotificationConfigs: state.projectNotificationConfigs,
+          notificationHistory: state.notificationHistory,
         }),
       }
     ),

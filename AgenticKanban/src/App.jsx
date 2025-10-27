@@ -4,6 +4,7 @@ import ProjectSelector from './components/ProjectSelector';
 import KanbanBoard from './components/KanbanBoard';
 import TaskInput from './components/TaskInput';
 import CommandsPalette from './components/CommandsPalette';
+import SettingsModal from './components/SettingsModal';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Folder, Plus, Settings, HelpCircle, Terminal } from 'lucide-react';
 import './styles/kanban.css';
@@ -21,6 +22,7 @@ function App() {
   } = useKanbanStore();
 
   const [showCommandsPalette, setShowCommandsPalette] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   useEffect(() => {
     // Initialize the application
@@ -75,7 +77,12 @@ function App() {
                 </>
               )}
 
-              <button className="p-2 text-gray-400 hover:text-gray-600">
+              <button
+                onClick={() => setShowSettingsModal(true)}
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                title="Open settings"
+                aria-label="Open settings"
+              >
                 <Settings className="h-5 w-5" />
               </button>
 
@@ -135,6 +142,12 @@ function App() {
       <CommandsPalette
         isOpen={showCommandsPalette}
         onClose={() => setShowCommandsPalette(false)}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
       />
 
       {/* Footer */}

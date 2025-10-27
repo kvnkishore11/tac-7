@@ -9,6 +9,8 @@ const TaskInput = () => {
     createTask,
     toggleTaskInput,
     validateTask,
+    selectedProject,
+    projectNotificationEnabled,
   } = useKanbanStore();
 
   const [title, setTitle] = useState('');
@@ -22,6 +24,9 @@ const TaskInput = () => {
   const [pasteSuccess, setPasteSuccess] = useState(false);
   const [clipboardError, setClipboardError] = useState('');
   const modalRef = useRef(null);
+
+  // Notification preference state
+  const [enableNotifications, setEnableNotifications] = useState(true);
 
   // Clipboard support for image paste
   const {
@@ -48,6 +53,11 @@ const TaskInput = () => {
       return cleanup;
     }
   }, [clipboardSupported, setupPasteListener]);
+
+  // Set notification preference based on global setting
+  useEffect(() => {
+    setEnableNotifications(projectNotificationEnabled && selectedProject?.id);
+  }, [selectedProject, projectNotificationEnabled]);
 
   // Image upload with react-dropzone
   const onDrop = (acceptedFiles) => {
@@ -126,6 +136,7 @@ const TaskInput = () => {
     }));
   };
 
+
   const handleStageToggle = (stageId) => {
     setQueuedStages(prev => {
       if (prev.includes(stageId)) {
@@ -148,6 +159,10 @@ const TaskInput = () => {
         ...img,
         annotations: imageAnnotations[img.id] || []
       })),
+      notificationPreferences: {
+        enabled: enableNotifications && selectedProject?.id && projectNotificationEnabled,
+        projectId: selectedProject?.id
+      }
     };
 
     const validation = validateTask(taskData);
@@ -328,6 +343,26 @@ const TaskInput = () => {
               Plain text description of the task requirements
             </p>
           </div>
+
+          {/* Notification Settings */}
+          {selectedProject && projectNotificationEnabled && (
+            <div className="bg-gray-50 rounded-lg p-4">
+              <label className="flex items-center space-x-3">
+                <input
+                  type="checkbox"
+                  checked={enableNotifications}
+                  onChange={(e) => setEnableNotifications(e.target.checked)}
+                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-700">
+                  Send notification to {selectedProject.name} when task is created
+                </span>
+              </label>
+              <p className="mt-2 text-xs text-gray-500">
+                Configure notification settings in project settings
+              </p>
+            </div>
+          )}
 
           {/* Image Upload */}
           <div>

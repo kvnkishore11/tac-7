@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useKanbanStore } from '../stores/kanbanStore';
-import { Folder, FolderOpen, CheckCircle, XCircle, Plus, FileText } from 'lucide-react';
+import { Folder, FolderOpen, CheckCircle, XCircle, Plus, FileText, Wifi, WifiOff, Settings } from 'lucide-react';
+import ProjectPortConfiguration from './ProjectPortConfiguration';
 
 const ProjectSelector = () => {
   const {
@@ -9,11 +10,17 @@ const ProjectSelector = () => {
     addProject,
     setError,
     setLoading,
+    getProjectNotificationConfig,
+    setProjectNotificationConfig,
+    getProjectNotificationStatus,
+    updateProjectNotificationStatus,
   } = useKanbanStore();
 
   const [showNewProject, setShowNewProject] = useState(false);
   const [newProjectPath, setNewProjectPath] = useState('');
   const [validationStatus, setValidationStatus] = useState(null);
+  const [showNotificationConfig, setShowNotificationConfig] = useState(null); // projectId or null
+  const [notificationStatuses, setNotificationStatuses] = useState({});
 
   // Simulated project discovery for demo purposes
   const simulatedProjects = [
@@ -51,6 +58,60 @@ const ProjectSelector = () => {
       });
     }
   }, [availableProjects.length, addProject]);
+
+  // Load notification statuses for all projects
+  useEffect(() => {
+    const loadNotificationStatuses = () => {
+      const statuses = {};
+      availableProjects.forEach(project => {
+        statuses[project.id] = getProjectNotificationStatus(project.id);
+      });
+      setNotificationStatuses(statuses);
+    };
+
+    if (availableProjects.length > 0) {
+      loadNotificationStatuses();
+    }
+  }, [availableProjects, getProjectNotificationStatus]);
+
+  // Helper functions for notification management
+  const handleNotificationConfigChange = (projectId, config) => {
+    setProjectNotificationConfig(projectId, config);
+  };
+
+  const handleNotificationStatusChange = (projectId, status, error = null) => {
+    const statusUpdate = { status, error, lastUpdated: new Date().toISOString() };
+    updateProjectNotificationStatus(projectId, statusUpdate);
+
+    setNotificationStatuses(prev => ({
+      ...prev,
+      [projectId]: { ...prev[projectId], ...statusUpdate }
+    }));
+  };
+
+  const getNotificationStatusIcon = (projectId) => {
+    const status = notificationStatuses[projectId];
+    const config = getProjectNotificationConfig(projectId);
+
+    if (!config?.enabled) {
+      return <WifiOff className="h-4 w-4 text-gray-400" title="Notifications disabled" />;
+    }
+
+    if (!config?.port) {
+      return <WifiOff className="h-4 w-4 text-yellow-500" title="No port configured" />;
+    }
+
+    switch (status?.status) {
+      case 'connected':
+        return <Wifi className="h-4 w-4 text-green-500" title="Connected to project" />;
+      case 'connecting':
+        return <Wifi className="h-4 w-4 text-blue-500 animate-pulse" title="Connecting..." />;
+      case 'error':
+        return <WifiOff className="h-4 w-4 text-red-500" title={`Error: ${status.error}`} />;
+      default:
+        return <WifiOff className="h-4 w-4 text-gray-500" title="Disconnected" />;
+    }
+  };
 
   const validateProject = (path) => {
     // Simulate project validation
@@ -137,11 +198,14 @@ const ProjectSelector = () => {
                   }`} />
                   <h3 className="font-medium text-gray-900">{project.name}</h3>
                 </div>
-                {project.isValid ? (
-                  <CheckCircle className="h-5 w-5 text-green-500" />
-                ) : (
-                  <XCircle className="h-5 w-5 text-red-500" />
-                )}
+                <div className="flex items-center space-x-2">
+                  {getNotificationStatusIcon(project.id)}
+                  {project.isValid ? (
+                    <CheckCircle className="h-5 w-5 text-green-500" />
+                  ) : (
+                    <XCircle className="h-5 w-5 text-red-500" />
+                  )}
+                </div>
               </div>
 
               <p className="text-sm text-gray-600 mb-3">{project.description}</p>
@@ -152,8 +216,23 @@ const ProjectSelector = () => {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="text-xs text-green-600">
-                    <span>✓ ADW Compatible</span>
+                  <div className="flex items-center space-x-3">
+                    <div className="text-xs text-green-600">
+                      <span>✓ ADW Compatible</span>
+                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowNotificationConfig(
+                          showNotificationConfig === project.id ? null : project.id
+                        );
+                      }}
+                      className="text-xs text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                      title="Configure notifications"
+                    >
+                      <Settings className="h-3 w-3" />
+                      <span>Notifications</span>
+                    </button>
                   </div>
 
                   <span className="text-xs text-gray-500">
@@ -164,6 +243,19 @@ const ProjectSelector = () => {
             </div>
           ))}
         </div>
+
+        {/* Project Notification Configuration */}
+        {showNotificationConfig && (
+          <div className="mt-6">
+            <ProjectPortConfiguration
+              project={availableProjects.find(p => p.id === showNotificationConfig)}
+              onConfigurationChange={(config) => handleNotificationConfigChange(showNotificationConfig, config)}
+              onConnectionStatusChange={(status, error) => handleNotificationStatusChange(showNotificationConfig, status, error)}
+              initialConfig={getProjectNotificationConfig(showNotificationConfig)}
+              showAdvanced={false}
+            />
+          </div>
+        )}
       </div>
 
       {/* Add New Project */}
@@ -265,6 +357,8 @@ const ProjectSelector = () => {
             </h3>
             <div className="text-sm text-blue-800 space-y-1">
               <p>• <strong>Dynamic Workflows:</strong> ADW configurations created automatically for each task</p>
+              <p>• <strong>Real-time Notifications:</strong> Send ticket updates to your running development server</p>
+              <p>• <strong>Auto-discovery:</strong> Automatically finds development servers on common ports</p>
               <p>• <strong>No Setup Required:</strong> Works with any project directory structure</p>
               <p>• <strong>Isolated Execution:</strong> Each workflow runs in its own worktree environment</p>
               <p>• <strong>AI-Driven Development:</strong> Automated planning, building, testing, and deployment</p>
