@@ -1,0 +1,74 @@
+[
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git status",
+      "description": "Check git status for staged and unstaged changes"
+    },
+    "tool_response": {
+      "stdout": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   AgenticKanban/package-lock.json\n\tmodified:   AgenticKanban/package.json\n\tmodified:   AgenticKanban/src/components/kanban/KanbanCard.jsx\n\tmodified:   AgenticKanban/src/services/adwCreationService.js\n\tmodified:   AgenticKanban/src/services/storage/projectNotificationService.js\n\tmodified:   AgenticKanban/src/services/websocket/websocketService.js\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tAgenticKanban/.claude/commands/e2e/test_websocket_integration.md\n\tAgenticKanban/.claude/commands/e2e/test_websocket_ticket_notification_fix.md\n\tAgenticKanban/TAC-7_WebSocket_Compliance_Checklist.md\n\tAgenticKanban/WebSocket_Message_Flow_Documentation.md\n\tAgenticKanban/specs/issue-websocket-integration-adw-compliance-sdlc_planner-websocket-integration-compliance.md\n\tAgenticKanban/specs/issue-websocket-issue-type-support-adw-chore-sdlc_planner-ensure-issue-type-sent-with-issue-number.md\n\tAgenticKanban/specs/issue-websocket-message-validation-adw-sdlc_planner-fix-ticket-notification-support.md\n\tAgenticKanban/specs/issue-websocket-ticket-id-validation-adw-001-sdlc_planner-fix-ticket-id-type-conversion.md\n\tAgenticKanban/specs/issue-websocket-ticket-number-inclusion-adw-002-sdlc_planner-ensure-ticket-numbers-always-included.md\n\tAgenticKanban/src/components/ui/WebSocketStatusIndicator.jsx\n\tAgenticKanban/src/services/websocket/connectionHealthMonitor.js\n\tAgenticKanban/src/utils/websocketErrorMapping.js\n\tlogs/\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git log --oneline -5",
+      "description": "View recent commit messages for style reference"
+    },
+    "tool_response": {
+      "stdout": "da2fa2c sdlc_implementor: bug: fix persistent dummy projects in dashboard\nd8da265 sdlc_implementor: chore: refactor project structure and code organization\nb37669b sdlc_implementor: bug: implement gear icon settings modal\n9fa3e33 Add remaining log changes and submodule updates\n1a85679 Initial commit with all project files",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git diff --staged",
+      "description": "View staged changes for commit"
+    },
+    "tool_response": {
+      "stdout": "",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git diff",
+      "description": "View unstaged changes to understand what's being committed"
+    },
+    "tool_response": {
+      "stdout": "diff --git a/AgenticKanban/package-lock.json b/AgenticKanban/package-lock.json\nindex 5a346d4..b2d5991 100644\n--- a/AgenticKanban/package-lock.json\n+++ b/AgenticKanban/package-lock.json\n@@ -20,6 +20,7 @@\n         \"react-dom\": \"^19.1.1\",\n         \"react-dropzone\": \"^14.3.8\",\n         \"tailwindcss\": \"^3.4.18\",\n+        \"ws\": \"^8.18.3\",\n         \"zustand\": \"^5.0.8\"\n       },\n       \"devDependencies\": {\n@@ -6407,6 +6408,26 @@\n       \"resolved\": \"https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz\",\n       \"integrity\": \"sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==\"\n     },\n+    \"node_modules/ws\": {\n+      \"version\": \"8.18.3\",\n+      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.18.3.tgz\",\n+      \"integrity\": \"sha512-PEIGCY5tSlUt50cqyMXfCzX+oOPqN0vuGqWzbcJ2xvnkzkq46oOpz7dQaTDBdfICb4N14+GARUDw2XV2N4tvzg==\",\n+      \"engines\": {\n+        \"node\": \">=10.0.0\"\n+      },\n+      \"peerDependencies\": {\n+        \"bufferutil\": \"^4.0.1\",\n+        \"utf-8-validate\": \">=5.0.2\"\n+      },\n+      \"peerDependenciesMeta\": {\n+        \"bufferutil\": {\n+          \"optional\": true\n+        },\n+        \"utf-8-validate\": {\n+          \"optional\": true\n+        }\n+      }\n+    },\n     \"node_modules/y18n\": {\n       \"version\": \"5.0.8\",\n       \"resolved\": \"https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz\",\ndiff --git a/AgenticKanban/package.json b/AgenticKanban/package.json\nindex 739621f..5f29295 100644\n--- a/AgenticKanban/package.json\n+++ b/AgenticKanban/package.json\n@@ -34,6 +34,7 @@\n     \"react-dom\": \"^19.1.1\",\n     \"react-dropzone\": \"^14.3.8\",\n     \"tailwindcss\": \"^3.4.18\",\n+    \"ws\": \"^8.18.3\",\n     \"zustand\": \"^5.0.8\"\n   },\n   \"devDependencies\": {\ndiff --git a/AgenticKanban/src/components/kanban/KanbanCard.jsx b/AgenticKanban/src/components/kanban/KanbanCard.jsx\nindex c8bf9b2..df1debc 100644\n--- a/AgenticKanban/src/components/kanban/KanbanCard.jsx\n+++ b/AgenticKanban/src/components/kanban/KanbanCard.jsx\n@@ -129,7 +129,8 @@ const KanbanCard = ({ task }) => {\n \n   const handleTriggerWorkflow = async () => {\n     try {\n-      await triggerWorkflowForTask(task.id);\n+      // issue_number is required for ADW proper workflow identification\n+      await triggerWorkflowForTask(task.id, { issue_number: String(task.id) });\n     } catch (error) {\n       console.error('Failed to trigger workflow:', error);\n     }\ndiff --git a/AgenticKanban/src/services/adwCreationService.js b/AgenticKanban/src/services/adwCreationService.js\nindex 11ef6de..a77e079 100644\n--- a/AgenticKanban/src/services/adwCreationService.js\n+++ b/AgenticKanban/src/services/adwCreationService.js\n@@ -320,6 +320,7 @@ class ADWCreationService {\n       workspace_id: adwConfig.workspace_id,\n       model_set: options.model_set || adwConfig.execution_context.model_set,\n       issue_number: options.issue_number || null,\n+      issue_type: options.issue_type || adwConfig.task_metadata.work_item_type || null,\n       trigger_reason: options.trigger_reason || 'Kanban task execution',\n       state: adwConfig.state,\n       execution_context: {\ndiff --git a/AgenticKanban/src/services/storage/projectNotificationService.js b/AgenticKanban/src/services/storage/projectNotificationService.js\nindex 6081513..c8ae880 100644\n--- a/AgenticKanban/src/services/storage/projectNotificationService.js\n+++ b/AgenticKanban/src/services/storage/projectNotificationService.js\n@@ -573,7 +573,7 @@ class ProjectNotificationService {\n    */\n   formatTicketNotification(ticketData) {\n     return {\n-      id: ticketData.id,\n+      id: String(ticketData.id),\n       title: ticketData.title || `Task ${ticketData.id}`,\n       description: ticketData.description,\n       workItemType: ticketData.workItemType,\ndiff --git a/AgenticKanban/src/services/websocket/websocketService.js b/AgenticKanban/src/services/websocket/websocketService.js\nindex 961c0c3..43d1266 100644\n--- a/AgenticKanban/src/services/websocket/websocketService.js\n+++ b/AgenticKanban/src/services/websocket/websocketService.js\n@@ -290,6 +290,7 @@ class WebSocketService {\n       workflow_type: workflowType,\n       adw_id: options.adw_id || null,\n       issue_number: options.issue_number || null,\n+      issue_type: task.workItemType || null,\n       model_set: options.model_set || 'base',\n       trigger_reason: `Kanban task: ${task.title || task.description.substring(0, 50)}`\n     };",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false
+    }
+  }
+]

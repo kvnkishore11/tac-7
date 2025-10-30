@@ -129,7 +129,8 @@ const KanbanCard = ({ task }) => {
 
   const handleTriggerWorkflow = async () => {
     try {
-      await triggerWorkflowForTask(task.id);
+      // issue_number is required for ADW proper workflow identification
+      await triggerWorkflowForTask(task.id, { issue_number: String(task.id) });
     } catch (error) {
       console.error('Failed to trigger workflow:', error);
     }

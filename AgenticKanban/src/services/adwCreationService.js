@@ -320,6 +320,7 @@ class ADWCreationService {
       workspace_id: adwConfig.workspace_id,
       model_set: options.model_set || adwConfig.execution_context.model_set,
       issue_number: options.issue_number || null,
+      issue_type: options.issue_type || adwConfig.task_metadata.work_item_type || null,
       trigger_reason: options.trigger_reason || 'Kanban task execution',
       state: adwConfig.state,
       execution_context: {

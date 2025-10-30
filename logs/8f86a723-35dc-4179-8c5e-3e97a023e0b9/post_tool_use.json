@@ -1,0 +1,20 @@
+[
+  {
+    "session_id": "8f86a723-35dc-4179-8c5e-3e97a023e0b9",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/8f86a723-35dc-4179-8c5e-3e97a023e0b9.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "lsof -ti:8002 | xargs kill -9",
+      "description": "Kill process running on port 8002"
+    },
+    "tool_response": {
+      "stdout": "",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false
+    }
+  }
+]

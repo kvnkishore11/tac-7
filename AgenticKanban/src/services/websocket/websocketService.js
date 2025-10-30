@@ -290,6 +290,7 @@ class WebSocketService {
       workflow_type: workflowType,
       adw_id: options.adw_id || null,
       issue_number: options.issue_number || null,
+      issue_type: task.workItemType || null,
       model_set: options.model_set || 'base',
       trigger_reason: `Kanban task: ${task.title || task.description.substring(0, 50)}`
     };

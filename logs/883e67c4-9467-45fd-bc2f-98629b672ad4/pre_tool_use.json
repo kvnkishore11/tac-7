@@ -1,0 +1,62 @@
+[
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git status",
+      "description": "Check git status for staged and unstaged changes"
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git diff --staged",
+      "description": "View staged changes for commit"
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git log --oneline -5",
+      "description": "View recent commit messages for style reference"
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git diff",
+      "description": "View unstaged changes to understand what's being committed"
+    }
+  },
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git add .",
+      "description": "Add all modified and untracked files to staging"
+    }
+  }
+]

@@ -573,7 +573,7 @@ class ProjectNotificationService {
    */
   formatTicketNotification(ticketData) {
     return {
-      id: ticketData.id,
+      id: String(ticketData.id),
       title: ticketData.title || `Task ${ticketData.id}`,
       description: ticketData.description,
       workItemType: ticketData.workItemType,

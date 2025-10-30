@@ -1,0 +1,10 @@
+[
+  {
+    "session_id": "883e67c4-9467-45fd-bc2f-98629b672ad4",
+    "transcript_path": "/Users/kvnkishore/.claude/projects/-Users-kvnkishore-WebstormProjects-AKApp/883e67c4-9467-45fd-bc2f-98629b672ad4.jsonl",
+    "cwd": "/Users/kvnkishore/WebstormProjects/AKApp",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "commit all the changes so far to git"
+  }
+]
